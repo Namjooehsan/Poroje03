@@ -108,7 +108,7 @@ def buffer_graphql(query):
 def buffer_channels():
     global BUFFER_ORGANIZATION_ID
     if not BUFFER_API_KEY:
-        raise RuntimeError("Buffer API key is not configured")
+        raise BufferConfigurationError("Buffer API key is not configured")
     if BUFFER_CHANNEL_CACHE:
         return BUFFER_CHANNEL_CACHE
     if not BUFFER_ORGANIZATION_ID:
