@@ -26,7 +26,11 @@ python app.py
 - `BUFFER_API_KEY`: کلید شخصی Buffer؛ فقط در متغیرهای محرمانه میزبان
 - `BUFFER_ORGANIZATION_ID`: اختیاری؛ در صورت خالی بودن، اولین سازمان حساب انتخاب می‌شود
 - `POST_TIMEZONE`: منطقه زمانی زمان‌بندی؛ پیش‌فرض Asia/Tehran
-- `GLOBAL_PROVIDERS`: نام شبکه‌های متصل در Buffer مانند facebook,instagram,linkedin,threads,twitter,bluesky,tiktok,youtube,pinterest,mastodon
+- `GLOBAL_PROVIDERS`: مقصدهای جهانی؛ تنظیم فعلی `facebook,pinterest`
+- `FACEBOOK_CHANNEL_ID`: شناسه کانال مقصد Facebook؛ در تنظیم فعلی گروه است
+- `FACEBOOK_CHANNEL_TYPE`: نوع کانال Facebook؛ برای گروه باید `group` باشد تا ارسال Buffer از نوع notification استفاده کند
+- `PINTEREST_CHANNEL_ID`: شناسه پروفایل Pinterest متصل در Buffer
+- `PINTEREST_BOARD_SERVICE_ID`: شناسه برد Pinterest؛ برد اصلی «درآمد سازان»
 - `IRAN_PROVIDERS`: فقط آداپتورهای ایرانی که واقعاً پیاده‌سازی و تست شده‌اند
 - `AUTO_PUBLISH`: مقدار پیش‌فرض false؛ در این حالت پست‌ها Draft می‌شوند
 
@@ -43,7 +47,7 @@ Buffer → Settings → API → Create API Key
 - https://developers.buffer.com/examples/create-scheduled-post.html
 - https://developers.buffer.com/guides/hosting-media.html
 
-پس از دریافت کلید، آن را فقط در Railway Variables با نام `BUFFER_API_KEY` قرار دهید؛ آن را در چت، README یا فایل‌های GitHub قرار ندهید. برای پیدا کردن کانال‌ها و سازمان، موتور از API حساب Buffer استفاده می‌کند. برای تست اولیه `AUTO_PUBLISH=false` بماند تا پست‌ها به صورت Draft ساخته شوند.
+پس از دریافت کلید، آن را فقط در متغیرهای محرمانه میزبان با نام `BUFFER_API_KEY` قرار دهید؛ آن را در چت، README یا فایل‌های GitHub قرار ندهید. برای پیدا کردن کانال‌ها و سازمان، موتور از API حساب Buffer استفاده می‌کند. برای تست اولیه `AUTO_PUBLISH=false` بماند تا پست‌ها به صورت Draft ساخته شوند.
 
 ## API ورودی پست
 `POST /api/posts`
@@ -67,7 +71,7 @@ Buffer → Settings → API → Create API Key
 پس از استقرار و تنظیم `BUFFER_API_KEY`، برای دریافت فهرست کانال‌های متصل:
 `GET /api/buffer/channels`
 
-این مسیر به هدر `X-App-Secret` نیاز دارد و شناسه و نام کانال‌ها را برمی‌گرداند. برای شروع، `GLOBAL_PROVIDERS` را فقط روی شبکه‌هایی بگذارید که در حساب Buffer متصل و مجاز شده‌اند.
+این مسیر به هدر `X-App-Secret` نیاز دارد و شناسه و نام کانال‌ها را برمی‌گرداند. تنظیم فعلی مقصدها: گروه Facebook و برد اصلی Pinterest با نام «درآمد سازان». شناسه کانال‌ها و برد از تنظیمات محیطی خوانده می‌شوند و کانال Facebook به‌صورت notification تنظیم شده است. Pinterest بدون تصویر عمومی HTTPS به‌صورت ایمن رد می‌شود.
 
 ## تلاش مجدد صف
 پس از تنظیم توکن و شناسه‌ها، برای پردازش مجدد پست‌های منتظر:
