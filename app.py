@@ -280,9 +280,11 @@ def schedule_campaign(post_id):
                     (post_id, wave, provider)
                 ).fetchone()
             if already:
+                previous_status = "already_drafted" if already["status"] == "draft" else "already_scheduled"
+                date_field = "planned_date" if previous_status == "already_drafted" else "publish_at"
                 outcomes.append({
                     "wave": wave + 1, "provider": provider,
-                    "status": "already_scheduled", "publish_at": already["publish_at"]
+                    "status": previous_status, date_field: already["publish_at"]
                 })
                 continue
             if provider == "instagram" and not media:
@@ -305,7 +307,8 @@ def schedule_campaign(post_id):
                         "INSERT INTO scheduled(post_id,wave,provider,publish_at,status,result) VALUES(?,?,?,?,?,?) ON CONFLICT(post_id,wave,provider) DO NOTHING",
                         (post_id, wave, provider, publish_at.isoformat(), status, json.dumps(result, ensure_ascii=False))
                     )
-                outcomes.append({"wave": wave + 1, "provider": provider, "status": status, "publish_at": publish_at.isoformat()})
+                date_field = "planned_date" if status == "draft" else "publish_at"
+                outcomes.append({"wave": wave + 1, "provider": provider, "status": status, date_field: publish_at.isoformat()})
             except BufferConfigurationError as exc:
                 pending_credentials = True
                 log.warning("Post %s is waiting for Buffer configuration: %s", post_id, exc)
@@ -314,7 +317,7 @@ def schedule_campaign(post_id):
                 log.exception("Scheduling failed for post=%s provider=%s", post_id, provider)
                 outcomes.append({"wave": wave + 1, "provider": provider, "status": "error", "error": str(exc)})
 
-    has_success = any(x["status"] in ("scheduled", "draft", "already_scheduled") for x in outcomes)
+    has_success = any(x["status"] in ("scheduled", "draft", "already_drafted", "already_scheduled") for x in outcomes)
     has_error = any(x["status"] == "error" for x in outcomes)
     final_status = "processed" if has_success and not has_error else ("queued" if pending_credentials or not has_success else "failed")
     with db() as conn:
