@@ -30,7 +30,10 @@ PINTEREST_BOARD_SERVICE_ID = os.getenv("PINTEREST_BOARD_SERVICE_ID", "2519202415
 FACEBOOK_CHANNEL_TYPE = os.getenv("FACEBOOK_CHANNEL_TYPE", "group").strip().lower()
 IRAN_PROVIDERS = [x.strip().lower() for x in os.getenv("IRAN_PROVIDERS", "").split(",") if x.strip()]
 # Safe default: create drafts until the owner explicitly enables automatic publishing.
-AUTO_PUBLISH = os.getenv("AUTO_PUBLISH", "false").lower() == "true"
+AUTO_PUBLISH = (
+    os.getenv("ENABLE_LIVE_PUBLISHING", "false").lower() == "true"
+    and os.getenv("AUTO_PUBLISH", "false").lower() == "true"
+)
 DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 DB_PATH = os.getenv("DATABASE_PATH", "posts.db")
 BUFFER_API_URL = "https://api.buffer.com"
@@ -92,8 +95,8 @@ def init_db():
             created_at TEXT NOT NULL,
             result TEXT NOT NULL DEFAULT '{}'
         )""")
-        conn.execute("""CREATE TABLE IF NOT EXISTS scheduled (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+        conn.execute(f"""CREATE TABLE IF NOT EXISTS scheduled (
+            id {id_column},
             post_id INTEGER NOT NULL,
             wave INTEGER NOT NULL,
             provider TEXT NOT NULL,
@@ -299,7 +302,7 @@ def schedule_campaign(post_id):
                 status = "scheduled" if AUTO_PUBLISH else "draft"
                 with db() as conn:
                     conn.execute(
-                        "INSERT OR IGNORE INTO scheduled(post_id,wave,provider,publish_at,status,result) VALUES(?,?,?,?,?,?)",
+                        "INSERT INTO scheduled(post_id,wave,provider,publish_at,status,result) VALUES(?,?,?,?,?,?) ON CONFLICT(post_id,wave,provider) DO NOTHING",
                         (post_id, wave, provider, publish_at.isoformat(), status, json.dumps(result, ensure_ascii=False))
                     )
                 outcomes.append({"wave": wave + 1, "provider": provider, "status": status, "publish_at": publish_at.isoformat()})
