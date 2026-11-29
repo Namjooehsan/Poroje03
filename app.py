@@ -2,6 +2,8 @@ import os
 import json
 import sqlite3
 import hashlib
+import psycopg
+from psycopg.rows import dict_row
 import logging
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
@@ -29,6 +31,7 @@ FACEBOOK_CHANNEL_TYPE = os.getenv("FACEBOOK_CHANNEL_TYPE", "group").strip().lowe
 IRAN_PROVIDERS = [x.strip().lower() for x in os.getenv("IRAN_PROVIDERS", "").split(",") if x.strip()]
 # Safe default: create drafts until the owner explicitly enables automatic publishing.
 AUTO_PUBLISH = os.getenv("AUTO_PUBLISH", "false").lower() == "true"
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 DB_PATH = os.getenv("DATABASE_PATH", "posts.db")
 BUFFER_API_URL = "https://api.buffer.com"
 BUFFER_CHANNEL_CACHE = {}
@@ -41,25 +44,46 @@ class BufferConfigurationError(RuntimeError):
 RETRYABLE_STATUSES = ("queued", "blocked", "failed")
 
 
+class DBAdapter:
+    """Keep SQL parameter handling consistent between SQLite and PostgreSQL."""
+    def __init__(self, connection, is_postgres=False):
+        self.connection = connection
+        self.is_postgres = is_postgres
+
+    def execute(self, sql, params=()):
+        if self.is_postgres:
+            sql = sql.replace("?", "%s")
+        return self.connection.execute(sql, params)
+
+    def __getattr__(self, name):
+        return getattr(self.connection, name)
+
+
 @contextmanager
 def db():
-    """Open a short-lived SQLite connection and always close it."""
-    conn = sqlite3.connect(DB_PATH, timeout=30)
-    conn.row_factory = sqlite3.Row
+    """Open a short-lived database connection and always close it."""
+    if DATABASE_URL:
+        raw_conn = psycopg.connect(DATABASE_URL, row_factory=dict_row, connect_timeout=10)
+        conn = DBAdapter(raw_conn, is_postgres=True)
+    else:
+        raw_conn = sqlite3.connect(DB_PATH, timeout=30)
+        raw_conn.row_factory = sqlite3.Row
+        conn = DBAdapter(raw_conn)
     try:
         yield conn
-        conn.commit()
+        raw_conn.commit()
     except Exception:
-        conn.rollback()
+        raw_conn.rollback()
         raise
     finally:
-        conn.close()
+        raw_conn.close()
 
 
 def init_db():
+    id_column = "BIGSERIAL PRIMARY KEY" if DATABASE_URL else "INTEGER PRIMARY KEY AUTOINCREMENT"
     with db() as conn:
-        conn.execute("""CREATE TABLE IF NOT EXISTS posts (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+        conn.execute(f"""CREATE TABLE IF NOT EXISTS posts (
+            id {id_column},
             content_hash TEXT NOT NULL UNIQUE,
             text TEXT NOT NULL,
             scope TEXT NOT NULL,
@@ -205,9 +229,16 @@ def save_post(text, scope, media):
         ).fetchone()
         if existing:
             return existing["id"], False, existing["status"]
+        values = (digest, text, scope, json.dumps(media, ensure_ascii=False), "queued", datetime.now().isoformat())
+        if DATABASE_URL:
+            cur = conn.execute(
+                "INSERT INTO posts(content_hash,text,scope,media,status,created_at) VALUES(?,?,?,?,?,?) RETURNING id",
+                values
+            )
+            return cur.fetchone()["id"], True, "queued"
         cur = conn.execute(
             "INSERT INTO posts(content_hash,text,scope,media,status,created_at) VALUES(?,?,?,?,?,?)",
-            (digest, text, scope, json.dumps(media, ensure_ascii=False), "queued", datetime.now().isoformat())
+            values
         )
         return cur.lastrowid, True, "queued"
 
