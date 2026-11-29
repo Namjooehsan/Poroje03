@@ -6,13 +6,13 @@
 - ورودی امن با `POST /api/posts` و هدر `X-App-Secret`
 - ورودی تلگرام با وب‌هوک امن و فهرست مجاز ادمین‌ها
 - تشخیص محتوای «فقط ایران» و جلوگیری از ارسال آن به شبکه‌های جهانی
-- ذخیره پست‌ها و نتایج در SQLite
+- ذخیره پست‌ها و نتایج در SQLite برای توسعه محلی، یا PostgreSQL برای میزبانی پایدار
 - جلوگیری از زمان‌بندی تکراری در retry
 - صف قابل بازیابی برای پست‌هایی که پیش از تنظیم API token دریافت شده‌اند
 - حالت پیش‌فرض امن: ساخت Draft به‌جای انتشار مستقیم
 
 ## پیش‌نیازها و راه‌اندازی
-Python 3.12+
+Python 3.12+؛ در میزبانی رایگان Render باید `DATABASE_URL` به یک PostgreSQL پایدار متصل شود، چون فایل‌سیستم سرویس رایگان ماندگار نیست.
 ```bash
 pip install -r requirements.txt
 cp .env.example .env
@@ -25,6 +25,8 @@ python app.py
 - `TELEGRAM_WEBHOOK_SECRET`: secret token وب‌هوک تلگرام
 - `BUFFER_API_KEY`: کلید شخصی Buffer؛ فقط در متغیرهای محرمانه میزبان
 - `BUFFER_ORGANIZATION_ID`: اختیاری؛ در صورت خالی بودن، اولین سازمان حساب انتخاب می‌شود
+- `DATABASE_URL`: رشته اتصال PostgreSQL؛ برای Render Free همراه Neon توصیه می‌شود تا داده‌ها با ری‌استارت Render پاک نشوند
+- `DATABASE_PATH`: مسیر SQLite فقط برای توسعه محلی، وقتی `DATABASE_URL` خالی است
 - `POST_TIMEZONE`: منطقه زمانی زمان‌بندی؛ پیش‌فرض Asia/Tehran
 - `GLOBAL_PROVIDERS`: مقصدهای جهانی؛ تنظیم فعلی `facebook,pinterest`
 - `FACEBOOK_CHANNEL_ID`: شناسه کانال مقصد Facebook؛ در تنظیم فعلی گروه است
@@ -41,7 +43,13 @@ Buffer → Settings → API → Create API Key
 
 محدودیت پلن رایگان: ۱ کلید API، حداکثر ۳ کانال و ۱۰۰۰ درخواست برای هر کانال در ماه (حداکثر ۳۰۰۰ درخواست). صف انتشار رایگان نیز محدود به ۱۰ پست زمان‌بندی‌شده برای هر کانال است.
 
-مستندات رسمی:
+برای میزبانی رایگان آزمایشی می‌توان از Render Web Service و Neon PostgreSQL Free استفاده کرد. دیتابیس Free در Neon داده را حفظ می‌کند، اما سهمیه محاسبات و ترافیک دارد؛ در صورت عبور از سهمیه اتصال موقتاً متوقف می‌شود. سرویس رایگان Render پس از ۱۵ دقیقه بی‌کاری خاموش و هنگام درخواست بعدی بیدار می‌شود.
+
+مستندات میزبانی و دیتابیس:
+- https://render.com/docs/free
+- https://neon.com/docs/introduction/plans
+
+مستندات Buffer:
 - https://developers.buffer.com/guides/getting-started.html
 - https://developers.buffer.com/guides/authentication.html
 - https://developers.buffer.com/examples/create-scheduled-post.html
