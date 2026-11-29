@@ -3,6 +3,7 @@ import json
 import sqlite3
 import hashlib
 import logging
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -30,10 +31,19 @@ BUFFER_CHANNEL_CACHE = {}
 RETRYABLE_STATUSES = ("queued", "blocked", "failed")
 
 
+@contextmanager
 def db():
-    conn = sqlite3.connect(DB_PATH)
+    """Open a short-lived SQLite connection and always close it."""
+    conn = sqlite3.connect(DB_PATH, timeout=30)
     conn.row_factory = sqlite3.Row
-    return conn
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
 
 
 def init_db():
