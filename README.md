@@ -34,7 +34,7 @@ python app.py
 - `PINTEREST_CHANNEL_ID`: شناسه پروفایل Pinterest متصل در Buffer
 - `PINTEREST_BOARD_SERVICE_ID`: شناسه برد Pinterest؛ برد اصلی «درآمد سازان»
 - `IRAN_PROVIDERS`: فقط آداپتورهای ایرانی که واقعاً پیاده‌سازی و تست شده‌اند
-- `AUTO_PUBLISH`: مقدار باید `false` بماند؛ موتور در حالت فعلی فقط Draft می‌سازد و هیچ پستی را خودکار منتشر یا زمان‌بندی نمی‌کند
+- `ENABLE_LIVE_PUBLISHING` و `AUTO_PUBLISH`: هر دو باید `true` باشند تا انتشار زنده فعال شود؛ در تنظیم فعلی هر دو `false` هستند و موتور فقط Draft می‌سازد
 
 ## دریافت کلید رایگان Buffer API
 
