@@ -93,7 +93,7 @@ def init_db():
             media TEXT NOT NULL,
             status TEXT NOT NULL,
             created_at TEXT NOT NULL,
-            result TEXT NOT NULL DEFAULT '{}'
+            result TEXT NOT NULL DEFAULT '{{}}'
         )""")
         conn.execute(f"""CREATE TABLE IF NOT EXISTS scheduled (
             id {id_column},
@@ -102,7 +102,7 @@ def init_db():
             provider TEXT NOT NULL,
             publish_at TEXT NOT NULL,
             status TEXT NOT NULL,
-            result TEXT NOT NULL DEFAULT '{}',
+            result TEXT NOT NULL DEFAULT '{{}}',
             UNIQUE(post_id, wave, provider)
         )""")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_posts_status ON posts(status)")
