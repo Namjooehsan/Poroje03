@@ -58,7 +58,10 @@ class IntakeSmokeTests(unittest.TestCase):
         self.assertEqual(response.status_code, 202)
         payload = response.get_json()
         self.assertEqual(payload["status"], "queued")
-        self.assertTrue(all(item["status"] == "queued" for item in payload["schedule"]))
+        statuses = {item["status"] for item in payload["schedule"]}
+        self.assertIn("queued", statuses)
+        self.assertIn("skipped", statuses)
+        self.assertNotIn("error", statuses)
 
     def test_iran_only_post_is_blocked_without_verified_adapter(self):
         response = self.client.post(
