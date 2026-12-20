@@ -11,9 +11,16 @@ def test_public_homepage_route_serves_the_static_landing_page():
         node for node in tree.body
         if isinstance(node, ast.FunctionDef) and node.name == "homepage"
     )
-    decorators = [ast.unparse(item) for item in route.decorator_list]
-    assert 'app.get("/")' in decorators
-    assert any(
+    has_home_route = any(
+        isinstance(item, ast.Call)
+        and isinstance(item.func, ast.Attribute)
+        and ast.unparse(item.func) == "app.get"
+        and item.args
+        and isinstance(item.args[0], ast.Constant)
+        and item.args[0].value == "/"
+        for item in route.decorator_list
+    )
+    serves_landing_page = any(
         isinstance(node, ast.Call)
         and isinstance(node.func, ast.Attribute)
         and node.func.attr == "send_static_file"
@@ -22,6 +29,8 @@ def test_public_homepage_route_serves_the_static_landing_page():
         and node.args[0].value == "index.html"
         for node in ast.walk(route)
     )
+    assert has_home_route
+    assert serves_landing_page
 
 
 def test_landing_page_has_persian_rtl_space_theme_and_safe_product_claims():
