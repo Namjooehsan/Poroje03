@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090d24">
+  <meta name="description" content="Global Post Engine؛ مدیریت پیش‌نویس و آماده‌سازی محتوای چندکاناله با بازبینی انسانی.">
+  <title>Global Post Engine | مرکز فرماندهی محتوا</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090d24;
+      --panel: rgba(18, 27, 57, .82);
+      --line: rgba(184, 197, 255, .17);
+      --text: #f5f7ff;
+      --muted: #b7c2e4;
+      --cyan: #66f2e3;
+      --violet: #a995ff;
+      --pink: #ff83c8;
+      --gold: #ffd58a;
+      --radius: 24px;
+      font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--bg); }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text); overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 12% 4%, rgba(116, 72, 220, .36), transparent 34rem),
+        radial-gradient(ellipse at 92% 18%, rgba(34, 196, 203, .20), transparent 31rem),
+        radial-gradient(ellipse at 55% 88%, rgba(227, 70, 165, .14), transparent 35rem),
+        linear-gradient(160deg, #090d24 0%, #111535 52%, #080c20 100%);
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .48;
+      background-image:
+        radial-gradient(1px 1px at 8% 15%, #fff 98%, transparent),
+        radial-gradient(1.5px 1.5px at 18% 72%, #b8c5ff 98%, transparent),
+        radial-gradient(1px 1px at 32% 38%, #fff 98%, transparent),
+        radial-gradient(1.5px 1.5px at 49% 14%, #8df4e9 98%, transparent),
+        radial-gradient(1px 1px at 67% 81%, #fff 98%, transparent),
+        radial-gradient(1px 1px at 82% 32%, #ffc7ed 98%, transparent),
+        radial-gradient(1.5px 1.5px at 93% 68%, #fff 98%, transparent);
+      background-size: 290px 240px;
+    }
+    a { color: inherit; }
+    .shell { position: relative; z-index: 1; width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 42px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .mark {
+      width: 48px; height: 48px; display: grid; place-items: center; border-radius: 17px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet) 58%, var(--pink));
+      color: #10152e; font-size: 24px; font-weight: 900; box-shadow: 0 10px 35px rgba(139, 124, 255, .32);
+    }
+    .brand strong { display: block; font-size: 16px; letter-spacing: .2px; }
+    .brand small { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; letter-spacing: 1.7px; direction: ltr; text-align: right; }
+    .status { padding: 9px 13px; border: 1px solid rgba(102, 242, 227, .28); border-radius: 999px; background: rgba(102, 242, 227, .08); color: #bafaf1; font-size: 11px; white-space: nowrap; }
+    .hero {
+      position: relative; overflow: hidden; padding: clamp(24px, 5vw, 52px); border: 1px solid var(--line); border-radius: 32px;
+      background: linear-gradient(118deg, rgba(89, 62, 175, .84), rgba(31, 69, 117, .80) 54%, rgba(17, 127, 131, .68));
+      box-shadow: 0 26px 80px rgba(0, 0, 0, .28);
+    }
+    .hero::after { content: "✦"; position: absolute; left: 4%; top: -38px; color: rgba(255,255,255,.10); font-size: clamp(120px, 22vw, 260px); line-height: 1; pointer-events: none; }
+    .eyebrow { color: #c9fff6; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; }
+    h1 { max-width: 760px; margin: 14px 0 10px; font-size: clamp(28px, 5vw, 48px); line-height: 1.5; }
+    .lead { max-width: 720px; margin: 0; color: #e6edff; font-size: 14px; line-height: 2.15; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 17px; border-radius: 14px; text-decoration: none; font-size: 12px; font-weight: 800; }
+    .button.primary { color: #11152d; background: linear-gradient(110deg, var(--cyan), #c1a8ff); }
+    .button.secondary { border: 1px solid rgba(255,255,255,.24); background: rgba(7, 12, 31, .2); color: #fff; }
+    .button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 14px; margin: 30px 2px 14px; }
+    .section-head h2 { margin: 0; font-size: 18px; }
+    .section-head p { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.8; }
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .card { min-height: 164px; padding: 18px; border: 1px solid var(--line); border-radius: 21px; background: var(--panel); box-shadow: 0 12px 30px rgba(0,0,0,.13); }
+    .icon { width: 42px; height: 42px; display: grid; place-items: center; margin-bottom: 14px; border-radius: 14px; background: rgba(169,149,255,.14); font-size: 21px; }
+    .card:nth-child(2) .icon { background: rgba(102,242,227,.13); }
+    .card:nth-child(3) .icon { background: rgba(255,131,200,.13); }
+    .card:nth-child(4) .icon { background: rgba(255,213,138,.13); }
+    .card h3 { margin: 0 0 7px; font-size: 13px; }
+    .card p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.9; }
+    .flow { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-top: 14px; }
+    .step { padding: 15px 16px; border: 1px solid var(--line); border-radius: 17px; background: rgba(16, 24, 51, .65); }
+    .step b { display: block; margin-bottom: 6px; color: var(--cyan); font-size: 12px; }
+    .step span { color: var(--muted); font-size: 11px; line-height: 1.8; }
+    .notice { margin-top: 20px; padding: 17px 19px; border: 1px solid rgba(255,213,138,.28); border-radius: 18px; background: rgba(255,213,138,.07); color: #ffe8bc; font-size: 12px; line-height: 2; }
+    .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin: 24px 2px 0; color: #8491b9; font-size: 10px; }
+    @media (max-width: 760px) { .grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+    @media (max-width: 480px) {
+      .shell { width: min(100% - 22px, 1120px); padding-top: 16px; }
+      .topbar { align-items: flex-start; }
+      .brand strong { font-size: 14px; }
+      .status { font-size: 9px; padding: 8px 9px; }
+      .hero { border-radius: 24px; }
+      .grid { gap: 8px; }
+      .card { min-height: 150px; padding: 14px; }
+      .flow { grid-template-columns: 1fr; }
+      .foot { justify-content: center; text-align: center; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">✦</div>
+        <div><strong>Global Post Engine</strong><small>CONTENT ORCHESTRATION SYSTEM</small></div>
+      </div>
+      <span class="status">● پیش‌نویس‌محور و تحت بازبینی</span>
+    </header>
+
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="eyebrow">یک مرکز فرماندهی برای محتوای چندکاناله</div>
+      <h1 id="hero-title">یک‌بار بنویس؛ هوشمندانه آماده‌سازی کن؛ با اطمینان بازبینی کن.</h1>
+      <p class="lead">
+        Global Post Engine متن ورودی را دریافت می‌کند، نسخه‌های محتوایی می‌سازد و مسیرهای انتشار را طبق قواعد تعریف‌شده آماده می‌کند.
+        کنترل نهایی دست شماست؛ پیش‌فرض سامانه ساخت پیش‌نویس است، نه انتشار خودکار.
+      </p>
+      <div class="actions">
+        <a class="button primary" href="/health">مشاهده وضعیت API</a>
+        <a class="button secondary" href="#workflow">آشنایی با روند کار</a>
+      </div>
+    </section>
+
+    <section aria-labelledby="features-title">
+      <div class="section-head">
+        <div><h2 id="features-title">ابزارهای اصلی</h2><p>ساختار ساده، شفاف و آماده توسعه مرحله‌ای</p></div>
+      </div>
+      <div class="grid">
+        <article class="card"><div class="icon" aria-hidden="true">✍️</div><h3>ورودی یکپارچه محتوا</h3><p>دریافت متن و رسانه از مسیرهای مجاز، با کنترل ورودی و جلوگیری از پردازش تکراری.</p></article>
+        <article class="card"><div class="icon" aria-hidden="true">🪄</div><h3>نسخه‌های متنوع</h3><p>آماده‌سازی چند نسخه از متن برای بازبینی و انتخاب، بدون ادعای تولید محتوای هوشمندِ متصل‌نشده.</p></article>
+        <article class="card"><div class="icon" aria-hidden="true">🛰️</div><h3>قواعد مقصد</h3><p>قواعد مقصدهای جهانی جدا از محتوای «فقط ایران» نگه داشته می‌شود تا مسیر نامعتبر به‌اشتباه انتخاب نشود.</p></article>
+        <article class="card"><div class="icon" aria-hidden="true">🛡️</div><h3>بازبینی انسانی</h3><p>پیش‌نویس پیش از هر انتشار باید توسط مالک بررسی شود؛ حالت Draft حفظ می‌شود.</p></article>
+      </div>
+    </section>
+
+    <section id="workflow" aria-labelledby="workflow-title">
+      <div class="section-head">
+        <div><h2 id="workflow-title">چرخهٔ کار</h2><p>شفافیت در هر مرحله؛ بدون انتشار ناخواسته</p></div>
+      </div>
+      <div class="flow">
+        <div class="step"><b>۰۱ · دریافت</b><span>متن و محدودهٔ مخاطب از ورودی مجاز دریافت می‌شود.</span></div>
+        <div class="step"><b>۰۲ · آماده‌سازی</b><span>نسخه‌ها و وضعیت مقصدها آمادهٔ بررسی می‌شوند.</span></div>
+        <div class="step"><b>۰۳ · تأیید مالک</b><span>انتشار تنها پس از بازبینی و تأیید صریح انجام می‌شود.</span></div>
+      </div>
+    </section>
+
+    <aside class="notice">
+      <strong>محدودیت‌های فعلی:</strong>
+      اتصال Buffer باید در محیط میزبانی به‌صورت امن تکمیل شود. آداپتورهای رسمی شبکه‌های ایرانی هنوز فعال نیستند؛ بنابراین محتوای «فقط ایران» تا زمان پیاده‌سازی و آزمون مقصد معتبر، منتشر نمی‌شود.
+      این صفحه ابزار بازاریابی یا درگاه پرداخت نیست و هیچ وضعیت فروش یا اتصال تأییدنشده‌ای را ادعا نمی‌کند.
+    </aside>
+
+    <footer class="foot">
+      <span>Global Post Engine · Draft-first by design</span>
+      <span>طراحی واکنش‌گرا · راست‌چین · بدون وابستگی خارجی</span>
+    </footer>
+  </main>
+</body>
+</html>

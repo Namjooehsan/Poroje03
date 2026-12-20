@@ -338,6 +338,12 @@ def process_incoming(text, scope, media):
     return post_id, current["status"], schedule
 
 
+@app.get("/")
+def homepage():
+    """Serve the public, read-only product landing page."""
+    return app.send_static_file("index.html")
+
+
 @app.get("/health")
 def health():
     return jsonify({
